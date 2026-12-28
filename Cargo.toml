@@ -28,4 +28,4 @@ serde_json = "1.0"
 anyhow = "1.0"
 widestring = "1.2.1"
 windows = { version = "0.101.0", features = ["Win32_NetworkManagement_NetManagement", "Win32_Foundation"] }
-comfy-table = "7.2"
+comfy-table = "8.0"
