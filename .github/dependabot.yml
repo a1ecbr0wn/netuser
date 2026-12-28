@@ -11,3 +11,7 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "misc:"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
