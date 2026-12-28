@@ -44,7 +44,7 @@ jobs:
         run: $(Get-FileHash netuser.zip -Algorithm MD5).Hash | Out-File  -Encoding ASCII netuser.md5
 
       - name: Upload the artifact with the workflow run
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: netuser-${{ github.ref_name }}
           path: netuser.*
