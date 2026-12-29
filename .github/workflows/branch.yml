@@ -64,7 +64,6 @@ jobs:
 
       - name: Run rust-clippy
         run: cargo clippy --all-features -- -D warnings
-        continue-on-error: true
 
   build-windows:
     name: CI Build - Windows
