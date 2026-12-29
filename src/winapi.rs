@@ -100,7 +100,9 @@ pub fn get_user_details(servername: Option<&str>, username: &str) -> Result<User
         if buf.is_null() {
             anyhow::bail!("NetUserGetInfo returned null buffer");
         }
-        let ui10 = (buf as *mut USER_INFO_10).read();
+        let ui10 = (buf as *const USER_INFO_10)
+            .as_ref()
+            .context("NetUserGetInfo returned an invalid USER_INFO_10 buffer")?;
         let details = UserDetails {
             username: pwstr_to_string(ui10.usri10_name),
             full_name: pwstr_to_string(ui10.usri10_full_name),
@@ -141,7 +143,9 @@ pub fn get_user_extended_details(
         if buf.is_null() {
             anyhow::bail!("NetUserGetInfo returned null buffer");
         }
-        let ui11 = (buf as *mut USER_INFO_11).read();
+        let ui11 = (buf as *const USER_INFO_11)
+            .as_ref()
+            .context("NetUserGetInfo returned an invalid USER_INFO_11 buffer")?;
         let details = ExtendedUserDetails {
             username: pwstr_to_string(ui11.usri11_name),
             full_name: pwstr_to_string(ui11.usri11_full_name),
@@ -196,9 +200,10 @@ pub fn get_user_groups(servername: Option<&str>, username: &str) -> Result<Vec<S
         if !buf.is_null() && entries_read > 0 {
             let arr_ptr = buf as *const GROUP_USERS_INFO_0;
             for i in 0..entries_read {
-                let item = arr_ptr.add(i as usize).read();
-                if let Some(n) = pwstr_to_string(item.grui0_name) {
-                    groups.push(n);
+                if let Some(item) = unsafe { arr_ptr.add(i as usize).as_ref() } {
+                    if let Some(n) = pwstr_to_string(item.grui0_name) {
+                        groups.push(n);
+                    }
                 }
             }
         }
@@ -258,20 +263,21 @@ pub fn enumerate_users(servername: Option<&str>, filter: &str) -> Result<Vec<Enu
         if !buf.is_null() && entries_read > 0 {
             let arr_ptr = buf as *const USER_INFO_10;
             for i in 0..entries_read {
-                let item = arr_ptr.add(i as usize).read();
-                let username = pwstr_to_string(item.usri10_name).unwrap_or_default();
-                let full_name = pwstr_to_string(item.usri10_full_name).unwrap_or_default();
-                let comment = pwstr_to_string(item.usri10_comment).unwrap_or_default();
+                if let Some(item) = unsafe { arr_ptr.add(i as usize).as_ref() } {
+                    let username = pwstr_to_string(item.usri10_name).unwrap_or_default();
+                    let full_name = pwstr_to_string(item.usri10_full_name).unwrap_or_default();
+                    let comment = pwstr_to_string(item.usri10_comment).unwrap_or_default();
 
-                let user = EnumeratedUser {
-                    username,
-                    full_name,
-                    comment,
-                };
+                    let user = EnumeratedUser {
+                        username,
+                        full_name,
+                        comment,
+                    };
 
-                // Filter by search string
-                if user.matches(filter) {
-                    users.push(user);
+                    // Filter by search string
+                    if user.matches(filter) {
+                        users.push(user);
+                    }
                 }
             }
         }
