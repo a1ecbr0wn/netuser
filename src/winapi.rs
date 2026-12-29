@@ -44,7 +44,7 @@ pub struct ExtendedUserDetails {
     pub comment: Option<String>,
     pub usr_comment: Option<String>,
     pub password_age: u32,
-    pub privileges: u32,
+    pub privileges: windows::Win32::NetworkManagement::NetManagement::USER_PRIV,
     pub home_dir: Option<String>,
     pub last_logon: u32,
     pub last_logoff: u32,
