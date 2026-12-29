@@ -303,7 +303,7 @@ fn display_users_json(users: &[winapi::EnumeratedUser]) -> Result<()> {
 
 fn main() -> Result<()> {
     lazy_static! {
-        static ref VERSION: String = format!(env!("CARGO_PKG_VERSION"));
+        static ref VERSION: String = env!("CARGO_PKG_VERSION").to_string();
     };
 
     let cli = CmdLineOptions::parse();
@@ -469,7 +469,7 @@ fn main() -> Result<()> {
                 }
             } else {
                 // As a very conservative fallback
-                println!("{}", &cli.username);
+                println!("{}", cli.username);
             }
             return Ok(());
         } else {
