@@ -29,6 +29,32 @@ unsafe fn free_api_buffer(ptr: *mut core::ffi::c_void) {
     }
 }
 
+/// Owned user information copied from a USER_INFO_10 API buffer.
+pub struct UserDetails {
+    pub username: Option<String>,
+    pub full_name: Option<String>,
+    pub comment: Option<String>,
+    pub usr_comment: Option<String>,
+}
+
+/// Owned user information copied from a USER_INFO_11 API buffer.
+pub struct ExtendedUserDetails {
+    pub username: Option<String>,
+    pub full_name: Option<String>,
+    pub comment: Option<String>,
+    pub usr_comment: Option<String>,
+    pub password_age: u32,
+    pub privileges: windows::Win32::NetworkManagement::NetManagement::USER_PRIV,
+    pub home_dir: Option<String>,
+    pub last_logon: u32,
+    pub last_logoff: u32,
+    pub workstations: Option<String>,
+    pub max_storage: u32,
+    pub num_logons: u32,
+    pub logon_server: Option<String>,
+    pub country_code: u32,
+}
+
 /// Try to find a domain controller name for the local context.
 pub fn get_domain_controller_name() -> Option<String> {
     unsafe {
@@ -49,7 +75,7 @@ pub fn get_domain_controller_name() -> Option<String> {
 }
 
 /// Query USER_INFO_10 for basic user information.
-pub fn get_user_details(servername: Option<&str>, username: &str) -> Result<USER_INFO_10> {
+pub fn get_user_details(servername: Option<&str>, username: &str) -> Result<UserDetails> {
     unsafe {
         let mut buf: *mut core::ffi::c_void = null_mut();
         let server_pw = servername.map(|s| U16CString::from_str(s).unwrap());
@@ -75,13 +101,22 @@ pub fn get_user_details(servername: Option<&str>, username: &str) -> Result<USER
             anyhow::bail!("NetUserGetInfo returned null buffer");
         }
         let ui10 = (buf as *mut USER_INFO_10).read();
+        let details = UserDetails {
+            username: pwstr_to_string(ui10.usri10_name),
+            full_name: pwstr_to_string(ui10.usri10_full_name),
+            comment: pwstr_to_string(ui10.usri10_comment),
+            usr_comment: pwstr_to_string(ui10.usri10_usr_comment),
+        };
         free_api_buffer(buf);
-        Ok(ui10)
+        Ok(details)
     }
 }
 
 /// Query USER_INFO_11 for extended user information.
-pub fn get_user_extended_details(servername: Option<&str>, username: &str) -> Result<USER_INFO_11> {
+pub fn get_user_extended_details(
+    servername: Option<&str>,
+    username: &str,
+) -> Result<ExtendedUserDetails> {
     unsafe {
         let mut buf: *mut core::ffi::c_void = null_mut();
         let server_pw = servername.map(|s| U16CString::from_str(s).unwrap());
@@ -107,8 +142,24 @@ pub fn get_user_extended_details(servername: Option<&str>, username: &str) -> Re
             anyhow::bail!("NetUserGetInfo returned null buffer");
         }
         let ui11 = (buf as *mut USER_INFO_11).read();
+        let details = ExtendedUserDetails {
+            username: pwstr_to_string(ui11.usri11_name),
+            full_name: pwstr_to_string(ui11.usri11_full_name),
+            comment: pwstr_to_string(ui11.usri11_comment),
+            usr_comment: pwstr_to_string(ui11.usri11_usr_comment),
+            password_age: ui11.usri11_password_age,
+            privileges: ui11.usri11_priv,
+            home_dir: pwstr_to_string(ui11.usri11_home_dir),
+            last_logon: ui11.usri11_last_logon,
+            last_logoff: ui11.usri11_last_logoff,
+            workstations: pwstr_to_string(ui11.usri11_workstations),
+            max_storage: ui11.usri11_max_storage,
+            num_logons: ui11.usri11_num_logons,
+            logon_server: pwstr_to_string(ui11.usri11_logon_server),
+            country_code: ui11.usri11_country_code,
+        };
         free_api_buffer(buf);
-        Ok(ui11)
+        Ok(details)
     }
 }
 
