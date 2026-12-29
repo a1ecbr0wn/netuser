@@ -10,8 +10,6 @@ on:
       - "src/*"
       - "Cargo.*"
       - ".github/workflows/pull_request.yml"
-  schedule:
-    - cron: "0 0 * * 1"
   workflow_dispatch:
 
 jobs:
@@ -67,8 +65,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: clippy-sarif setup
-        run: cargo install clippy-sarif sarif-fmt
+      - name: Install clippy-sarif
+        uses: baptiste0928/cargo-install@v3
+        with:
+          crate: clippy-sarif
+
+      - name: Install sarif-fmt
+        uses: baptiste0928/cargo-install@v3
+        with:
+          crate: sarif-fmt
 
       - name: Run rust-clippy
         shell: bash
@@ -80,7 +85,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: rust-clippy-results.sarif
-          category: .github/workflows/pull_request.yml:clippy
+          category: clippy
           wait-for-processing: true
 
   build-windows:
