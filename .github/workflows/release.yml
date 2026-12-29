@@ -12,6 +12,9 @@ jobs:
   format:
     name: Rust Format Check
     runs-on: windows-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -26,6 +29,8 @@ jobs:
     name: Build tag as a release - Windows
     runs-on: windows-latest
     needs: format
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout
@@ -56,6 +61,8 @@ jobs:
     runs-on: windows-latest
     needs: release-tag-build-windows
     if: github.ref_type == 'tag' && ( contains(github.ref_name, '-') == false )
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout
@@ -71,6 +78,8 @@ jobs:
     name: Package tag as a release
     runs-on: windows-latest
     needs: [release-tag-build-windows]
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout

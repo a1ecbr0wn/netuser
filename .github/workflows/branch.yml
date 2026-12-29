@@ -72,6 +72,8 @@ jobs:
     name: CI Build - Windows
     runs-on: windows-latest
     needs: [format, clippy]
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout
