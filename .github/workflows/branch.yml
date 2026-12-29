@@ -12,6 +12,9 @@ on:
       - ".github/workflows/branch.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   changelog:
     name: Generate CHANGELOG.md
