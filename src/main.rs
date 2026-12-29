@@ -21,7 +21,7 @@ use options::CmdLineOptions;
 use serde::Serialize;
 use winapi::{
     decode_privileges, enumerate_users, get_domain_controller_name, get_user_details,
-    get_user_extended_details, get_user_groups, pwstr_to_string,
+    get_user_extended_details, get_user_groups,
 };
 
 /// Lightweight representation of user info results.
@@ -137,33 +137,33 @@ fn normalize_server_input(s: Option<&str>) -> Option<String> {
 
 /// Query basic USER_INFO_11 for `username` on `servername` (which may be None for local).
 fn query_user_extended_details(servername: Option<&str>, username: &str) -> Result<UserInfo> {
-    let ui11 = get_user_extended_details(servername, username)?;
+    let details = get_user_extended_details(servername, username)?;
     Ok(UserInfo {
-        username: pwstr_to_string(ui11.usri11_name),
-        full_name: pwstr_to_string(ui11.usri11_full_name),
-        comment: pwstr_to_string(ui11.usri11_comment),
-        usr_comment: pwstr_to_string(ui11.usri11_usr_comment),
-        password_age: Some(seconds_to_days(ui11.usri11_password_age)),
-        privileges: Some(decode_privileges(ui11.usri11_priv).to_string()),
-        home_dir: pwstr_to_string(ui11.usri11_home_dir),
-        last_logon: Some(seconds_to_days(ui11.usri11_last_logon)),
-        last_logoff: Some(seconds_to_days(ui11.usri11_last_logoff)),
-        workstations: pwstr_to_string(ui11.usri11_workstations),
-        max_storage: Some(ui11.usri11_max_storage),
-        num_logons: Some(ui11.usri11_num_logons),
-        logon_server: pwstr_to_string(ui11.usri11_logon_server),
-        country_code: Some(ui11.usri11_country_code),
+        username: details.username,
+        full_name: details.full_name,
+        comment: details.comment,
+        usr_comment: details.usr_comment,
+        password_age: Some(seconds_to_days(details.password_age)),
+        privileges: Some(decode_privileges(details.privileges).to_string()),
+        home_dir: details.home_dir,
+        last_logon: Some(seconds_to_days(details.last_logon)),
+        last_logoff: Some(seconds_to_days(details.last_logoff)),
+        workstations: details.workstations,
+        max_storage: Some(details.max_storage),
+        num_logons: Some(details.num_logons),
+        logon_server: details.logon_server,
+        country_code: Some(details.country_code),
     })
 }
 
 /// Query level 10 (USER_INFO_10) and return a lightweight struct with the fields we need.
 fn query_user_details(servername: Option<&str>, username: &str) -> Result<UserInfo> {
-    let ui10 = get_user_details(servername, username)?;
+    let details = get_user_details(servername, username)?;
     Ok(UserInfo {
-        username: pwstr_to_string(ui10.usri10_name),
-        full_name: pwstr_to_string(ui10.usri10_full_name),
-        comment: pwstr_to_string(ui10.usri10_comment),
-        usr_comment: pwstr_to_string(ui10.usri10_usr_comment),
+        username: details.username,
+        full_name: details.full_name,
+        comment: details.comment,
+        usr_comment: details.usr_comment,
         password_age: None,
         privileges: None,
         home_dir: None,
