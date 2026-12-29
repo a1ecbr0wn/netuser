@@ -63,7 +63,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run rust-clippy
-        run: cargo clippy --all-features
+        run: cargo clippy --all-features -- -D warnings
 
   build-windows:
     name: CI Build - Windows
